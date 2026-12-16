@@ -57,6 +57,9 @@
     footer a{color:inherit; text-decoration:none; border-bottom:1px solid currentColor}
     @keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+    .langs{display:flex; gap:6px; margin-top:18px}
+    .lang-btn{min-width:48px; min-height:40px; border-radius:999px; border:1.5px solid rgba(116,198,157,.35); background:transparent; color:var(--verde-light); font:600 .85rem 'Barlow Condensed',sans-serif; letter-spacing:.14em; cursor:pointer; transition:background .2s,color .2s}
+    .lang-btn.active{background:var(--sand); border-color:var(--sand); color:var(--verde-dark)}
   </style>
 </head>
 <body>
@@ -65,12 +68,14 @@
     <p class="tag">Restaurante &amp; Cervejaria</p>
     <p class="sub">Litoral Norte</p>
 
+    <div class="langs"><button type="button" class="lang-btn active" data-lang="pt">PT</button><button type="button" class="lang-btn" data-lang="en">EN</button><button type="button" class="lang-btn" data-lang="es">ES</button></div>
+
     <nav>
       <a class="btn primary" href="https://www.sympla.com.br/evento/reveillon-seva-juquehy-2027/3683188" target="_blank" rel="noopener">
         <span>Comprar ingressos<small>Réveillon Sevá Juquehy 2027</small></span>
         <svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4V7zM14 7v10"/></svg>
       </a>
-      <a class="btn primary" href="https://sevajuquehy.com.br/reveillon" target="_blank" rel="noopener">
+      <a class="btn primary" data-lang-link href="https://sevajuquehy.com.br/reveillon" target="_blank" rel="noopener">
         <span>Réveillon 2027<small>Cardápio, informações e reserva dos pratos</small></span>
         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -82,11 +87,11 @@
         <span>Como chegar<small>Unidade Juquehy</small></span>
         <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
       </a>
-      <a class="btn primary" href="https://sevacamburi.com.br/cardapio.html" target="_blank" rel="noopener">
+      <a class="btn primary" data-lang-link href="https://sevacamburi.com.br/cardapio.html" target="_blank" rel="noopener">
         <span>Cardápio Camburi</span>
         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a class="btn primary" href="https://sevajuquehy.com.br/cardapio.html" target="_blank" rel="noopener">
+      <a class="btn primary" data-lang-link href="https://sevajuquehy.com.br/cardapio.html" target="_blank" rel="noopener">
         <span>Cardápio Juquehy</span>
         <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
@@ -94,5 +99,53 @@
 
     <footer><a href="https://sevacamburi.com.br/">sevacamburi.com.br</a><br><a href="https://sevajuquehy.com.br/">sevajuquehy.com.br</a></footer>
   </main>
+  <script>
+  (function () {
+    var D = {"Vem pra Sevá — Restaurante e Cervejaria":["Come to Sevá — Restaurant & Brewery","Ven a Sevá — Restaurante y Cervecería"],"Restaurante & Cervejaria":["Restaurant & Brewery","Restaurante y Cervecería"],"Litoral Norte":["São Paulo North Coast","Litoral Norte"],"Comprar ingressos":["Buy tickets","Comprar entradas"],"Réveillon Sevá Juquehy 2027":["New Year's Eve at Sevá Juquehy 2027","Año Nuevo en Sevá Juquehy 2027"],"Réveillon 2027":["New Year's Eve 2027","Año Nuevo 2027"],"Cardápio, informações e reserva dos pratos":["Menu, info and dish reservation","Menú, información y reserva de platos"],"Como chegar":["Get directions","Cómo llegar"],"Unidade Camburi":["Camburi location","Sede Camburi"],"Unidade Juquehy":["Juquehy location","Sede Juquehy"],"Cardápio Camburi":["Camburi Menu","Menú Camburi"],"Cardápio Juquehy":["Juquehy Menu","Menú Juquehy"]};
+    var L = ['pt', 'en', 'es'], items = [];
+    function add(get, set) {
+      var raw = get(), m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/), k = m[2].replace(/\s+/g, ' '), suf = '';
+      var f = k.match(/^(.*) — foto (\d+)$/);
+      if (f && D[f[1]]) { k = f[1]; suf = f[2]; }
+      if (!D[k]) return;
+      items.push(function (l) {
+        if (l === 'pt') return set(raw);
+        var t = D[k][l === 'en' ? 0 : 1];
+        set(m[1] + t + (suf ? (l === 'en' ? ' — photo ' : ' — foto ') + suf : '') + m[3]);
+      });
+    }
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) (function (n) {
+      if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;
+      add(function () { return n.nodeValue; }, function (v) { n.nodeValue = v; });
+    })(n);
+    document.querySelectorAll('[alt],[aria-label]').forEach(function (e) {
+      ['alt', 'aria-label'].forEach(function (a) {
+        if (e.hasAttribute(a)) add(function () { return e.getAttribute(a); }, function (v) { e.setAttribute(a, v); });
+      });
+    });
+    var title = document.title;
+    function apply(l) {
+      items.forEach(function (fn) { fn(l); });
+      document.title = l === 'pt' || !D[title] ? title : D[title][l === 'en' ? 0 : 1];
+      document.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
+      document.querySelectorAll('.lang-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.lang === l);
+        b.setAttribute('aria-pressed', b.dataset.lang === l);
+      });
+      document.querySelectorAll('a[data-lang-link]').forEach(function (a) {
+        a.href = a.href.split('?')[0] + (l === 'pt' ? '' : '?lang=' + l);
+      });
+      try { localStorage.setItem('seva-lang', l); } catch (e) {}
+    }
+    var l = new URLSearchParams(location.search).get('lang');
+    if (L.indexOf(l) < 0) { try { l = localStorage.getItem('seva-lang'); } catch (e) {} }
+    apply(L.indexOf(l) < 0 ? 'pt' : l);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.lang-btn');
+      if (b) apply(b.dataset.lang);
+    });
+  })();
+  </script>
 </body>
 </html>
